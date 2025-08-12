@@ -1,0 +1,184 @@
+docker run --name postgres-container `
+  -e POSTGRES_USER=postgres `
+  -e POSTGRES_PASSWORD=postgres `
+  -e POSTGRES_DB=mydb `
+  -p 5432:5432 `
+  -d postgres
+
+
+ to create the container 
+
+ docker ps ------> to see container running
+
+ docker exec -it postgres-container psql -U postgres -----> to acces the database by giving the POSTGRES_PASSWORD
+                 here postgres-container is data base name
+
+\l -----> to list all the data base inside the postgress sql
+
+q -------> to quit the listed table list 
+\c mydb    ----> to connect to database
+
+\dt ------> to list all the table in current database
+
+ CREATE TABLE employee(id SERIAL PRIMARY KEY, 
+ employeename VARCHAR(200) 
+ , employeeid    INT UNIQUE,
+  address VARCHAR (200),
+  companyname VARCHAR (200) DEFAULT 'BANSAL');------> to create the table 
+
+
+  mydb=# INSERT INTO employee (employeename , employeeid , address ) VALUES ('Eeshu Narayan', 59, 'Bhagwanpur');
+INSERT 0 1
+mydb=# SELECT * FROM employee;
+ id | employeename  | employeeid |  address   | companyname
+----+---------------+------------+------------+-------------
+  1 | Eeshu Narayan |         59 | Bhagwanpur | BANSAL
+(1 row)
+
+
+
+postgresql://postgres:PASSWORD@localhost:5432/container-name
+
+
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY, 
+  username VARCHAR (50) UNIQUE NOT NULL,
+  email VARCAHR (200) UNIQUE NOT NULL,
+
+   password VARCAHR (200) NOT NULL , 
+   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+)
+
+INSERT INTO users (username,email,password) 
+VALUES ('eeshunarayan15','eeshunarayan15@gmail.com','eeshu@123');
+
+UPDATE users 
+SET password='new_password'
+WHERE email='eeshunarayan15@gmail.com';
+
+
+
+
+SELECT username,email from users;
+
+
+CREATE TABLE addresses (
+  id SERIAL PRIMARY KEY,
+ user_id INTEGER NOT NULL,
+  city VARCHAR (200) NOT NULL, 
+  country VARCHAR (200) NOT NULL ,
+   street VARCHAR (200) NOT NULL , 
+   pincode VARCHAR (20) NOT NULL, 
+   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP ,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+     FOREIGN KEY ("user_id") REFERENCES users (id) ON DELETE CASCADE);
+
+     
+
+ INSERT INTO addresses (user_id,city, country, street,pincode) VALUES (1,'NEW YORKK ', 'USA', '123 Bro
+adway street', '462022');
+
+ SELECT users.id , users.username,users.email,addresses.city,addresses.country,addresses.street,addresses.pincode FROM users JOIN addresses ON users.id= addresses.user_id WHERE users.id='3';
+
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(200) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+
+
+JOIN 
+
+1 INNER JOIN
+
+Returns rows when there is at least one match in both table ,
+ if there no match the rows are not returned .
+  It's the most common type of join .
+
+
+Use Case: find All Users with their Address if a user hasn't filled address that user shouldn't be returned 
+
+
+SELECT 
+    users.username,
+    addresses.city,
+    addresses.country,
+    addresses.street,
+    addresses.pincode
+FROM users
+INNER JOIN addresses
+    ON users.id = addresses.user_id;
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2 Left Join Returns all rows from the left table and the matched rows from the right table
+
+Use Case:-To list all users from your database along with their address information (if they've provided it) , you'd use a left join . Users without an address will still appear in your query result but the address fields will be null for them
+
+SELECT 
+    users.username,
+    addresses.city,
+    addresses.country,
+    addresses.street,
+    addresses.pincode
+FROM users
+LEFT JOIN addresses 
+    ON users.id = addresses.user_id;
+
+    LEFT JOIN:
+Returns all rows from users
+and the matching rows from addresses.
+If no match, addresses columns will be NULL.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3 RIGHT JOIN 
+
+Return all rows from the right table and the matched rows from the left table 
+
+Use case:- Given the structure of the database , a RIGHT JOIN would be less common since the addresses table is unlikely to have entries not linked to a user due to he foreign key constraint . However if you had a situation where you start with addresses tale and optionally include user information this would be the theoretical use case.
+
+
+SELECT 
+    users.username,
+    addresses.city,
+    addresses.country,
+    addresses.street,
+    addresses.pincode
+FROM users
+RIGHT JOIN addresses 
+    ON users.id = addresses.user_id;
+ users.id =addresses.user_id;
+
+
+RIGHT JOIN returns:
+
+All rows from the addresses table
+
+Plus matching rows from the users table
+
+If no matching user, users columns are NULL (rare in a strict foreign key relationship).
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+4FULL JOIN 
+Returns rows when there is a match in one of the tables . If effectively combines the results of both LEFT JOIN and RIGHT JOIN .
+Use case - A FULL JOIN would combine all records from both users and addresses , showing the relationship where it exists . Given the constraints , this might not be as relevant because every address should be linked to as user if here were somehow orphaned records on either side this query would reveal them.
+SELECT 
+    users.username,
+    addresses.city,
+    addresses.country,
+    addresses.street,
+    addresses.pincode
+FROM users
+FULL JOIN addresses 
+    ON users.id = addresses.user_id;
+How it works
+Returns all rows from both tables:
+
+If there’s a match → combines data from both.
+
+If no match on one side → shows NULL for missing columns.
